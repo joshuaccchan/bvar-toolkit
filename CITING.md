@@ -30,7 +30,7 @@ lists implementations of the same models in R and Python.
 | Sign and ranking restrictions in large structural VARs | `replications/chan_matthes_yu2026_qe_svarsign`, `bvar.structural.sign_assign`; ex11, ex12, tutorials/sign_restrictions | [Chan, Matthes and Yu (2026)](#chan-matthes-and-yu-2026) |
 | Sign restrictions over several horizons | ex12 | [Uhlig (2005)](#uhlig-2005) |
 | Block exogeneity for a small open economy, estimated block by block | `bvar.models.var_soe`, `bvar.util.soe_reduced_form`; guides/soe_var, guides/soe_exogeneity_test, guides/soe_foreign_shock, guides/soe_conditional_forecast | [Cushman and Zha (1997)](#cushman-and-zha-1997) for the model; [Zha (1999)](#zha-1999) for the estimation block by block |
-| A shock to the US excess bond premium, identified recursively | guides/soe_foreign_shock | [Gilchrist and Zakrajšek (2012)](#gilchrist-and-zakrajšek-2012) |
+| A shock to the US excess bond premium, identified recursively | guides/soe_foreign_shock, tutorials/recursive_identification | [Gilchrist and Zakrajšek (2012)](#gilchrist-and-zakrajšek-2012) |
 | Forecasts conditional on a path for some of the variables | guides/soe_conditional_forecast | [Waggoner and Zha (1999)](#waggoner-and-zha-1999) |
 | Missing data and mixed frequencies: the missing values of a VAR drawn in one block, under restrictions that tie them to observed quarterly values | `bvar.models.mfvar_csv`, `bvar.samplers.missing_var`, `var_coef_joint`, `bvar.util.select_obs`, `mm_constraint`, `dlog_gaps`; ex14, tutorials/mixed_frequency | [Chan, Poon and Zhu (2023)](#chan-poon-and-zhu-2023); [Schorfheide and Song (2015)](#schorfheide-and-song-2015) for the mixed-frequency VAR; [Mariano and Murasawa (2003)](#mariano-and-murasawa-2003) for the aggregation of monthly growth rates into quarterly ones; [Chan (2020a)](#chan-2020a) for the draws of the common stochastic volatility and its parameters |
 | Sensitivity of forecasts to prior hyperparameters | `replications/cjz2018_ad_var` | [Chan, Jacobi and Zhu (2019)](#chan-jacobi-and-zhu-2019) |
@@ -625,7 +625,8 @@ segment of a chain.
 
 Gilchrist, S. and Zakrajšek, E. (2012). Credit Spreads and Business Cycle Fluctuations. *American
 Economic Review* 102(4): 1692-1720.
-[Journal version](https://doi.org/10.1257/aer.102.4.1692)
+[Journal version](https://doi.org/10.1257/aer.102.4.1692) ·
+[Working paper](https://www.nber.org/papers/w17021)
 
 The excess bond premium: the part of a corporate bond spread that expected defaults do not
 explain. A shock to it is identified recursively, with the premium after activity and inflation
@@ -716,7 +717,7 @@ McCracken, M. W. and Ng, S. (2016). FRED-MD: A Monthly Database for Macroeconomi
 [Journal version](https://doi.org/10.1080/07350015.2015.1086655)
 
 The monthly database that ex06, the order-invariant package and the mixed-frequency tutorial
-draw their data from.
+draw their data from. The recursive identification tutorial takes the S&P 500 from it.
 
 ```bibtex
 @article{MN16,
