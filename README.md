@@ -110,6 +110,10 @@ Each comes with a script that runs the same analysis on your own data.
   using data augmentation and drawing all the missing values in one block, as Chan, Poon and Zhu
   (2023) do. In a monthly VAR with quarterly GDP, this puts the fall in monthly GDP in April 2020
   at 7.9 percent.
+- [How Does Recursive Identification Work in a Structural VAR?](tutorials/recursive_identification/)
+  With a timing assumption about which variables can respond to a shock within the quarter.
+  Following Gilchrist and Zakrajšek (2012), we identify shocks to the excess bond premium and
+  attribute 57 percent of the GDP shortfall in the Great Recession to them.
 
 The fourteen scripts in [`examples/`](examples/) each run in under a minute and are best read in
 order: the building blocks (ex01–ex02, the precision sampler and stochastic volatility), VAR
