@@ -1,7 +1,9 @@
 function test_var_csv
 % bvar.models.var_csv must reproduce, draw for draw under one seed, the inline
 % sampler ex05 used before the function existed, frozen below as csv_chain_ex05,
-% and must refuse the inputs its header rules out.
+% must return with 'lml' the marginal likelihood of bvar.ml.kron_bvar_csv under
+% its own prior and phi bound, leaving the draws unchanged, and must refuse the
+% inputs its header rules out.
 rng(20260920, 'twister');
 n = 3; p = 2; T = 60;
 Phi = [.5 .1 0; .1 .4 .1; 0 .1 .3];
@@ -25,9 +27,36 @@ assert(isequal(got.Sig_mean, ref.Sig_sum/nsim), 'ncp: the posterior mean of Sig 
 assert(isequal(got.h_mean, mean(ref.store_h, 1)'), 'ncp: the posterior mean of h differs');
 assert(abs(got.accept_rate - ref.accept_rate) < 1e-15, 'ncp: the acceptance rate differs');
 
-%% ---- 2. the argument checks ----
+%% ---- 2. 'nu0' and 'lml' ----
+nu0d = bvar.models.var_csv(Y0, Y, p, 'nsim', nsim, 'burnin', burnin, 'seed', seed, ...
+    'nu0', n + 3, 'draws', true);
+assert(isequal(nu0d.draws, got.draws), 'ncp: nu0 = n + 3 changes the draws');
+nl = 30; kap = [.1 50]; k = 1 + n*p;
+plain = bvar.models.var_csv(Y0, Y, p, 'nsim', nl, 'burnin', burnin, 'seed', seed, ...
+    'kappa', kap, 'nu0', n + 2, 'draws', true);
+[A0, VA0, ~, S0] = bvar.priors.niw(p, kap, Y0, Y, 'mlvarsv_ncp');
+pri = struct('A0', A0, 'VA0', VA0, 'nu0', n + 2, 'S0', S0, 'rho0', .98, 'Vrho', .05^2, ...
+    'nuh0', 3, 'Sh0', .2);
+A_sum = zeros(k, n); Sig_sum = zeros(n);
+for i = 1:nl
+    A_sum = A_sum + reshape(plain.draws.A(i,:), k, n);
+    Sig_sum = Sig_sum + reshape(plain.draws.Sig(i,:), n, n);
+end
+est = struct('nsims', nl, 'store_A', A_sum, 'store_Sig', Sig_sum, 'store_h', plain.draws.h, ...
+    'store_theta', [plain.draws.phi plain.draws.sigh2], 'state', struct('countrho', 0));
+[~, X] = bvar.util.build_lags([Y0(end-p+1:end,:); Y], p);
+direct = bvar.ml.kron_bvar_csv(Y, X, pri, est, 'R', 1e5, 'rho_bnd', .99);  % the stream goes on
+withml = bvar.models.var_csv(Y0, Y, p, 'nsim', nl, 'burnin', burnin, 'seed', seed, ...
+    'kappa', kap, 'nu0', n + 2, 'lml', true, 'draws', true);
+assert(isequal(rmfield(withml, 'lml'), plain), 'ncp: lml changes the draws');
+assert(isequal(withml.lml, direct), ...
+    'ncp: lml is not kron_bvar_csv under the prior and the phi bound of the sampler');
+
+%% ---- 3. the argument checks ----
 bad = { @() bvar.models.var_csv(Y0, Y, p, 'nsim', 0), 'a nonpositive nsim'; ...
         @() bvar.models.var_csv(Y0, Y, p, 'zzz', 1), 'an unknown option'; ...
+        @() bvar.models.var_csv(Y0, Y, p, 'nu0', n - 1), 'nu0 not above n - 1'; ...
+        @() bvar.models.var_csv(Y0, Y, p, 'lml', 'y'), 'lml not true or false'; ...
         @() bvar.models.var_csv(Y0, Y, p, 'nsim'), 'an option with no value'};
 for ib = 1:size(bad, 1)
     try

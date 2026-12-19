@@ -14,7 +14,10 @@
 %        ([rho sigh2] columns), state.countrho (the estimation run's rho-MH
 %        acceptance count, carried forward into out.countrho)
 %   options (name-value): 'R' - importance-sampling draws for the integrated
-%        likelihood (default 1000)
+%        likelihood (default 1000); 'rho_bnd' - a bound b on |rho|. The prior of
+%        rho is then normalized over (-b, b), the reduced run accepts only rho
+%        inside it and the grid of the rho ordinate spans it. Without it these
+%        are (-1, 1), .9999 and .999
 %   out: llike, lpri, lpost, store_lpost (reduced-run den_rho column),
 %        store_lpost1, countrho, A_mean, Sig_mean, theta_mean, h_mean
 %
@@ -23,13 +26,21 @@
 % covariance structure, Journal of Business and Economic Statistics, 38(1), 68-79.
 
 function [ML, out] = kron_bvar_csv(shortY, X, pri, est, varargin)
-R = 1000;
+R = 1000; rho_bnd = [];
 for iv = 1:2:numel(varargin)
     switch lower(varargin{iv})
         case 'r', R = varargin{iv+1};
+        case 'rho_bnd', rho_bnd = varargin{iv+1};
         otherwise, error('bvar:ml:kron_bvar_csv:badOption', ...
                 'unknown option ''%s''', varargin{iv});
     end
+end
+if isempty(rho_bnd)
+    pri_bnd = 1; mh_bnd = .9999; grid_bnd = .999;      % the constants of ml_BVAR_CSV.m
+elseif isnumeric(rho_bnd) && isscalar(rho_bnd) && rho_bnd > 0 && rho_bnd < 1
+    pri_bnd = rho_bnd; mh_bnd = rho_bnd; grid_bnd = rho_bnd;
+else
+    error('bvar:ml:kron_bvar_csv:badOption', 'rho_bnd must be a number in (0, 1)');
 end
 [T, n] = size(shortY);
 k = size(X, 2);
@@ -47,7 +58,7 @@ h_mean = mean(store_h)';
 theta_mean = mean(store_theta)';
 
 llike = bvar.ml.intlike_csv(shortY,X,A_mean,Sig_mean,theta_mean(1),theta_mean(2),R);
-c_rho = 1/(normcdf(1,rho0,sqrt(Vrho))-normcdf(-1,rho0,sqrt(Vrho)));
+c_rho = 1/(normcdf(pri_bnd,rho0,sqrt(Vrho))-normcdf(-pri_bnd,rho0,sqrt(Vrho)));
 lpri = -.5*log(2*pi*Vrho) + log(c_rho) -.5*(theta_mean(1)-rho0)^2/Vrho ...
     + nuh0*log(Sh0) - gammaln(nuh0) - (nuh0+1)*log(theta_mean(2)) - Sh0/theta_mean(2) ...
     + bvar.ml.lniwpdf(A_mean,Sig_mean,A0,sparse(1:k,1:k,1./VA0),nu0,S0);
@@ -81,7 +92,7 @@ lpost = log(mean(exp(store_lpost-repmat(tmpmax,nsims,1)))) + tmpmax;
     % rho ordinate: reduced run, continuing the chain from the last stored draws
 store_lpost1 = store_lpost;             % first-phase densities, for out
 store_lpost = zeros(nsims,1); % [log density of rho]
-rhogrid = sort([theta_mean(1); linspace(-.999,.999,700)']);
+rhogrid = sort([theta_mean(1); linspace(-grid_bnd,grid_bnd,700)']);
 rhoidx = find(rhogrid==theta_mean(1));
 U = shortY - X*A_mean;
 CSig = chol(Sig_mean,'lower');
@@ -98,7 +109,7 @@ for isim = 1:nsims
     rhohat = Krho\(rho0/Vrho + h(1:T-1)'*h(2:T)/sigh2);
     rhoc = rhohat + sqrt(Krho)'\randn;
     grho = @(x) -.5*log(sigh2./(1-x.^2))-.5*(1-x.^2)/sigh2*h(1)^2;
-    if abs(rhoc)<.9999
+    if abs(rhoc)<mh_bnd
         alpMH = exp(grho(rhoc)-grho(rho));
         if alpMH>rand
             rho = rhoc;
