@@ -23,6 +23,7 @@ lists implementations of the same models in R and Python.
 | Cholesky stochastic volatility | `bvar.samplers.eq_tri_cs`, `alp_tri_cs`, `bvar.models.var_sv` with `'model'` set to `'CS'`; ex04, ex06 | [Cogley and Sargent (2005)](#cogley-and-sargent-2005) for the model; [Carriero, Chan, Clark and Marcellino (2022)](#carriero-chan-clark-and-marcellino-2022) for the corrected equation-by-equation algorithm in `eq_tri_cs`, and [Carriero, Clark and Marcellino (2019)](#carriero-clark-and-marcellino-2019) for the original |
 | Choosing a stochastic volatility specification by marginal likelihood; factor stochastic volatility | `replications/chan2023_joe_mlvarsv`, `bvar.ml.mlvarsv_*`, `bvar.samplers.factor_fsv`, `eq_fsv_load`, `eq_var_redu_tri`, `bvar.priors.impact_B0`, `bvar.sv.init_approx1N`, `svo_outlier`; ex04, ex07 | [Chan (2023a)](#chan-2023a) |
 | Order-invariant stochastic volatility | `replications/chan_koop_yu2024_jbes_oisv`, `bvar.models.var_sv`, `bvar.samplers.eq_svar_oi`, `eq_var_oi`, `horseshoe_kappa_psi`, `bvar.structural.b0_row_sampler`, `construct_Sigt`, `bvar.sv.sv_params`, `sv0_params`; ex06 | [Chan, Koop and Yu (2024)](#chan-koop-and-yu-2024) for the model; [Waggoner and Zha (2003)](#waggoner-and-zha-2003) and [Villani (2009)](#villani-2009) for the row-by-row draw of the impact matrix in `b0_row_sampler` |
+| A VAR with time-varying coefficients and stochastic volatility | `bvar.models.tvpvar_sv` | [Primiceri (2005)](#primiceri-2005) for the model; [Del Negro and Primiceri (2015)](#del-negro-and-primiceri-2015) for the order of the sampling steps; [Chan (2027)](#chan-2027) for the sampler |
 | Hybrid time-varying parameter VARs | `replications/chan2023_jbes_hybtvp`, `bvar.samplers.eq_hyb_tvp`, `bvar.priors.resid_var_allvars_ridge`; ex08 | [Chan (2023b)](#chan-2023b) |
 | Comparing time-varying parameter VARs by marginal likelihood and DIC | `replications/chan_eisenstat2018_jae_mltvpsv`, `bvar.ml.mltvpsv_*`, `intlike_tvp`, `intlike_tvpsv`, `intlike_cvarsv`, `intlike_rsvar`, `dirifit`, `ldiripdf`, `bvar.util.dirirnd` | [Chan and Eisenstat (2018)](#chan-and-eisenstat-2018) |
 | Forecasting with large BVARs across priors and volatility models | `replications/chan2020_springer_largebvar`, `bvar.forecast.iterate`, `tables`, `realtime_loaddata`, `bvar.priors.niw`, `bvar.sv.nu_studentt` | [Chan (2020b)](#chan-2020b) |
@@ -575,6 +576,29 @@ and world variables, within the period or with a lag: block exogeneity.
 }
 ```
 
+### Del Negro and Primiceri (2015)
+
+Del Negro, M. and Primiceri, G. E. (2015). Time Varying Structural Vector Autoregressions and
+Monetary Policy: A Corrigendum. *Review of Economic Studies* 82(4): 1342-1345.
+[Journal version](https://doi.org/10.1093/restud/rdv024)
+
+The order of the sampling steps when the volatilities are drawn by the auxiliary mixture
+sampler: the mixture indicators are drawn after the other parameters and before the
+volatilities. `bvar.models.tvpvar_sv` follows it.
+
+```bibtex
+@article{DP15,
+  author  = {Del Negro, M. and Primiceri, G. E.},
+  title   = {Time Varying Structural Vector Autoregressions and Monetary Policy: {A} Corrigendum},
+  journal = {Review of Economic Studies},
+  year    = {2015},
+  volume  = {82},
+  number  = {4},
+  pages   = {1342--1345},
+  doi     = {10.1093/restud/rdv024}
+}
+```
+
 ### Doan, Litterman and Sims (1984)
 
 Doan, T., Litterman, R. B. and Sims, C. A. (1984). Forecasting and Conditional Projection Using
@@ -793,6 +817,29 @@ The rule of thumb for the truncation lag that `bvar.diag.geweke` uses by default
   number  = {4},
   pages   = {631--653},
   doi     = {10.2307/2297912}
+}
+```
+
+### Primiceri (2005)
+
+Primiceri, G. E. (2005). Time Varying Structural Vector Autoregressions and Monetary Policy.
+*Review of Economic Studies* 72(3): 821-852.
+[Journal version](https://doi.org/10.1111/j.1467-937X.2005.00353.x)
+
+The VAR whose coefficients, contemporaneous relations and log-volatilities follow random walks.
+`bvar.models.tvpvar_sv` estimates it with log-volatility innovations that are independent
+across equations.
+
+```bibtex
+@article{Primiceri05,
+  author  = {Primiceri, G. E.},
+  title   = {Time Varying Structural Vector Autoregressions and Monetary Policy},
+  journal = {Review of Economic Studies},
+  year    = {2005},
+  volume  = {72},
+  number  = {3},
+  pages   = {821--852},
+  doi     = {10.1111/j.1467-937X.2005.00353.x}
 }
 ```
 

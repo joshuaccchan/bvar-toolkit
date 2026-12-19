@@ -59,7 +59,10 @@ draw as the branches of `bvar.forecast.iterate` do, with the log predictive like
 realized value at each horizon. It exists because those branches fix their horizons and expect their
 own paper's draw structure. `test_forecast_simulate` checks each specification against the
 analytic Gaussian density when the volatility is switched off, and that the conditional means
-average over simulated paths to the deterministic iteration `bvar.forecast.predictive` returns),
+average over simulated paths to the deterministic iteration `bvar.forecast.predictive` returns;
+its `'tvpsv'` specification, 2026-12-19, forecasts from the draws of `bvar.models.tvpvar_sv`
+and simulates the coefficients and L_t as well, which the test checks against the companion
+form along the same simulated path),
 `bvar.forecast.mixquantile` (2026-09-20; quantiles of a predictive distribution that is a mixture
 of one normal per draw, by bisection on its cdf, which the forecasting tutorial's intervals and
 event probabilities need; `test_forecast_mixquantile` checks that the result inverts the mixture
@@ -105,9 +108,22 @@ it to that sampler draw for draw to 1e-12. The test also checks its prior mean a
 'omit' leaves out against the same chain in dense algebra. `bvar.priors.resid_var_ar4_omit`
 (2026-12-11) computes the AR(4) residual variances of `bvar.priors.resid_var_ar4` without the
 omitted rows and the four rows after each; `test_resid_var_ar4_omit` checks it against
-`resid_var_ar4` bitwise when nothing is omitted and against least squares otherwise. None of
-these is retrofitted into a legacy body:
-they exist for new code, and the legacy spellings they generalize stay as they are.
+`resid_var_ar4` bitwise when nothing is omitted and against least squares otherwise.
+`bvar.models.tvpvar_sv` (2026-12-18) contains the sampler of `estimate_TVPVAR.m` in the code of
+Chan (2027), for the VAR with time-varying coefficients and stochastic volatility of Primiceri
+(2005), with the Minnesota prior on the initial coefficients as its default. It differs from that
+sampler in one respect: the draws of the paths of beta_t and l_t integrate out beta_0 and l_0,
+which are then drawn given the first state as before. The level of each path then mixes well when
+the innovation variances of the paths are small. Its volatility step is `bvar.sv.ksc_rw_h0`, whose
+arithmetic differs from that of the book's `SVRW.m` in the last digits. `test_tvpvar_sv` pins it
+draw for draw to a frozen copy of the book's sampler with the same change that calls `ksc_rw_h0`,
+and to 1e-8 to the copy that calls `SVRW.m`. The test also checks the default prior against
+explicit loops and the chain against dense algebra. `bvar.forecast.evaluate` (2026-12-19) runs the
+recursive evaluation of tutorials/forecasting/your_data.m for any of the model functions, or for a
+sampler given as a function handle. `test_forecast_evaluate` pins it draw for draw to a patched
+copy of that script, and checks the other models against explicit loops over their draws. None of
+these is retrofitted into a legacy body: they exist for new code, and the legacy spellings they
+generalize stay as they are.
 
 Edits made during extraction, in full: provenance header prepended; function renamed where
 the table says so (surform, surform2, init_approx1N, realtime_loaddata, heatmap_fx). Bodies
