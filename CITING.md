@@ -27,7 +27,8 @@ lists implementations of the same models in R and Python.
 | Hybrid time-varying parameter VARs | `replications/chan2023_jbes_hybtvp`, `bvar.samplers.eq_hyb_tvp`, `bvar.priors.resid_var_allvars_ridge`; ex08 | [Chan (2023b)](#chan-2023b) |
 | Comparing time-varying parameter VARs by marginal likelihood and DIC | `replications/chan_eisenstat2018_jae_mltvpsv`, `bvar.ml.mltvpsv_*`, `intlike_tvp`, `intlike_tvpsv`, `intlike_cvarsv`, `intlike_rsvar`, `dirifit`, `ldiripdf`, `bvar.util.dirirnd` | [Chan and Eisenstat (2018)](#chan-and-eisenstat-2018) |
 | Forecasting with large BVARs across priors and volatility models | `replications/chan2020_springer_largebvar`, `bvar.forecast.iterate`, `tables`, `realtime_loaddata`, `bvar.priors.niw`, `bvar.sv.nu_studentt` | [Chan (2020b)](#chan-2020b) |
-| Sign restrictions | `bvar.structural.qr_sign`, `sign_restrict`, `irf_redu`, `reduced_form`; ex11, ex12 | [Rubio-Ramírez, Waggoner and Zha (2010)](#rubio-ramírez-waggoner-and-zha-2010) |
+| Sign restrictions | `bvar.structural.qr_sign`, `sign_restrict`, `irf_redu`, `reduced_form`; ex11, ex12, tutorials/sign_accept_reject | [Rubio-Ramírez, Waggoner and Zha (2010)](#rubio-ramírez-waggoner-and-zha-2010) |
+| Financial shocks told apart from demand and investment shocks by sign and ranking restrictions | ex11, tutorials/sign_accept_reject | [Furlanetto, Ravazzolo and Sarferaz (2019)](#furlanetto-ravazzolo-and-sarferaz-2019) |
 | Sign and ranking restrictions in large structural VARs | `replications/chan_matthes_yu2026_qe_svarsign`, `bvar.structural.sign_assign`; ex11, ex12, tutorials/sign_restrictions | [Chan, Matthes and Yu (2026)](#chan-matthes-and-yu-2026) |
 | Sign restrictions over several horizons | ex12 | [Uhlig (2005)](#uhlig-2005) |
 | Block exogeneity for a small open economy, estimated block by block | `bvar.models.var_soe`, `bvar.util.soe_reduced_form`; guides/soe_var, guides/soe_exogeneity_test, guides/soe_foreign_shock, guides/soe_conditional_forecast | [Cushman and Zha (1997)](#cushman-and-zha-1997) for the model; [Zha (1999)](#zha-1999) for the estimation block by block |
@@ -620,6 +621,30 @@ With Litterman (1986), the origin of the Minnesota prior.
 }
 ```
 
+### Furlanetto, Ravazzolo and Sarferaz (2019)
+
+Furlanetto, F., Ravazzolo, F. and Sarferaz, S. (2019). Identification of Financial Factors in
+Economic Fluctuations. *Economic Journal* 129(617): 311-337.
+[Journal version](https://doi.org/10.1111/ecoj.12520)
+
+Five shocks of a six-variable US VAR identified by the signs of their impact responses. A
+financial shock raises investment more than output, which separates it from a demand shock, and
+raises stock prices, which separates it from an investment shock. The response of the credit
+spread is left free.
+
+```bibtex
+@article{FRS19,
+  author  = {Furlanetto, F. and Ravazzolo, F. and Sarferaz, S.},
+  title   = {Identification of Financial Factors in Economic Fluctuations},
+  journal = {Economic Journal},
+  year    = {2019},
+  volume  = {129},
+  number  = {617},
+  pages   = {311--337},
+  doi     = {10.1111/ecoj.12520}
+}
+```
+
 ### Geweke (1992)
 
 Geweke, J. (1992). Evaluating the Accuracy of Sampling-Based Approaches to the Calculation of
@@ -741,7 +766,9 @@ McCracken, M. W. and Ng, S. (2016). FRED-MD: A Monthly Database for Macroeconomi
 [Journal version](https://doi.org/10.1080/07350015.2015.1086655)
 
 The monthly database that ex06, the order-invariant package and the mixed-frequency tutorial
-draw their data from. The recursive identification tutorial takes the S&P 500 from it.
+draw their data from. The recursive identification tutorial takes the S&P 500 from it, and the
+sign accept-reject tutorial the S&P 500 and the spread of Baa bond yields over the federal funds
+rate.
 
 ```bibtex
 @article{MN16,

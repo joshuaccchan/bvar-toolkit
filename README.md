@@ -114,6 +114,10 @@ Each comes with a script that runs the same analysis on your own data.
   With a timing assumption about which variables can respond to a shock within the quarter.
   Following Gilchrist and Zakrajšek (2012), we identify shocks to the excess bond premium and
   attribute 57 percent of the GDP shortfall in the Great Recession to them.
+- [How Do I Use Sign Restrictions to Identify Structural Shocks?](tutorials/sign_accept_reject/)
+  By keeping the impact matrices whose responses have the assumed signs. Following Furlanetto,
+  Ravazzolo and Sarferaz (2019), we identify a financial shock, which accounts for 13 percent of
+  the forecast error variance of GDP five quarters ahead.
 
 The fourteen scripts in [`examples/`](examples/) each run in under a minute and are best read in
 order: the building blocks (ex01–ex02, the precision sampler and stochastic volatility), VAR
